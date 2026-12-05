@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://emir-canswe.github.io/eonforge/sitemap.xml

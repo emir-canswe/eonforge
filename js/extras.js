@@ -33,7 +33,7 @@ addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
 /* ---------- section dots ---------- */
-const SECTIONS = [["#top", "Home"], ["#games", "Games"], ["#gallery", "Gallery"], ["#trailers", "Trailers"], ["#war", "War Games"], ["#studio", "Studio"], ["#contact", "Contact"]];
+const SECTIONS = [["#top", "Home"], ["#games", "Games"], ["#gallery", "Gallery"], ["#trailers", "Trailer"], ["#war", "War Games"], ["#studio", "Studio"], ["#contact", "Contact"]];
 const dots = document.createElement("nav");
 dots.className = "dots";
 dots.setAttribute("aria-label", "Sections");
@@ -45,6 +45,7 @@ SECTIONS.forEach(([id], i) => {
   if (!el) return;
   ScrollTrigger.create({
     trigger: el, start: "top 55%", end: "bottom 55%",
+    refreshPriority: -1,  // measured after the pinned chapters further up have added their scroll distance
     onToggle: (s) => s.isActive && $$("a", dots).forEach((a, k) => a.classList.toggle("is-on", k === i)),
   });
 });

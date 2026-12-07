@@ -7,10 +7,13 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const R = (f) => (narrow() ? f.replace(".webp", "_m.webp") : f);
 
 const GAMES = [
-  { id: "akim", name: "AKIM", genre: "Neon Survivor", c: "#5eeaff", img: "r_akim.webp" },
+  { id: "glowline", name: "Glowline", genre: "Neon Survivor", c: "#5eeaff", img: "r_akim.webp" },
+  { id: "river", name: "Blue's River", genre: "Arcade Swimmer", c: "#4fd8ff", img: "r_river.webp" },
   { id: "blockbolt", name: "BlockBolt", genre: "Sliding Puzzle", c: "#a477ff", img: "r_blockbolt.webp" },
   { id: "sunward", name: "Sunward", genre: "Tower Stack", c: "#5effc8", img: "r_sunward.webp" },
-  { id: "river", name: "Blue's River", genre: "Arcade Swimmer", c: "#4fd8ff", img: "r_river.webp" },
+  { id: "goomix", name: "GOOMIX", genre: "Color Merge", c: "#ff6ac8", img: "r_goomix.webp" },
+  { id: "tinyarcade", name: "Tiny Arcade", genre: "13 Mini Games", c: "#22d3ff", img: "r_tinyarcade.webp" },
+  { id: "bakkal", name: "Bakkal", genre: "Coming soon", c: "#ffba54", img: "r_bakkal.webp" },
 ];
 
 /* ---------------- DOM: the deck goes before the game chapters, the kinetic type after War ---------------- */
@@ -104,8 +107,9 @@ function build() {
   const cards = $$(".dcard");
 
   // section colour morph: the page's ground and accent glide as chapters change
-  const MOODS = [["#hero", "#05060c", "#22d3ff"], ["#games", "#06071a", "#8b5cf6"], ["#game-akim", "#03090f", "#5eeaff"],
-    ["#game-blockbolt", "#0a0518", "#a477ff"], ["#game-sunward", "#030f0c", "#5effc8"], ["#game-river", "#030e18", "#4fd8ff"],
+  const MOODS = [["#hero", "#05060c", "#22d3ff"], ["#games", "#06071a", "#8b5cf6"], ["#game-glowline", "#03090f", "#5eeaff"],
+    ["#game-river", "#030e18", "#4fd8ff"], ["#game-blockbolt", "#0a0518", "#a477ff"], ["#game-sunward", "#030f0c", "#5effc8"],
+    ["#game-goomix", "#12061a", "#ff6ac8"], ["#game-tinyarcade", "#04060f", "#22d3ff"], ["#game-bakkal", "#120b04", "#ffba54"],
     ["#gallery", "#05060e", "#22d3ff"], ["#trailers", "#070612", "#8b5cf6"], ["#war", "#110309", "#ff2d75"],
     ["#coming", "#04050c", "#22d3ff"], ["#studio", "#07081a", "#8b5cf6"], ["#contact", "#05060c", "#22d3ff"]];
   MOODS.forEach(([sel, bg, acc]) => {
@@ -119,12 +123,14 @@ function build() {
 
   mm.add("(min-width: 901px)", () => {
     // deck: stacked -> fanned out -> lifted
-    const spread = [-1.5, -0.5, 0.5, 1.5];
+    const mid = (cards.length - 1) / 2;
+    const spread = cards.map((_, i) => i - mid);
+    const step = () => Math.min(window.innerWidth * 0.95 / cards.length, 300);
     gsap.set(cards, { xPercent: -50, yPercent: -50, transformPerspective: 1400 });
-    cards.forEach((c, i) => gsap.set(c, { x: 0, y: i * -8, z: i * -30, rotateZ: (i - 1.5) * 3, rotateY: -12 }));
+    cards.forEach((c, i) => gsap.set(c, { x: 0, y: i * -8, z: i * -30, rotateZ: (i - mid) * 3, rotateY: -12 }));
     const tl = gsap.timeline({ scrollTrigger: { trigger: "#deck", start: "top top", end: "+=170%", pin: ".deck__pin", scrub: 0.8 } });
     cards.forEach((c, i) => {
-      tl.to(c, { x: () => spread[i] * Math.min(window.innerWidth * 0.2, 300), y: Math.abs(spread[i]) * 26, z: 0, rotateZ: spread[i] * 5, rotateY: spread[i] * -10, duration: 1, ease: "power3.inOut" }, i * 0.08);
+      tl.to(c, { x: () => spread[i] * step(), y: Math.abs(spread[i]) * 22, z: 0, rotateZ: spread[i] * 4, rotateY: spread[i] * -8, duration: 1, ease: "power3.inOut" }, i * 0.08);
     });
     tl.to(".dcard__shine", { "--sx": "160%", duration: 1, ease: "none" }, 0)
       .to(".deck__hint", { opacity: 0, duration: 0.3 }, 0.1)
@@ -158,7 +164,7 @@ function build() {
   });
 
   mm.add("(max-width: 900px)", () => {
-    gsap.from(cards, { y: 80, opacity: 0, rotateZ: (i) => (i - 1.5) * 6, stagger: 0.1, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: "#deck", start: "top 75%" } });
+    gsap.from(cards, { y: 80, opacity: 0, rotateZ: (i) => (i - (cards.length - 1) / 2) * 4, stagger: 0.1, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: "#deck", start: "top 75%" } });
     const letters = $$(".coming .cl");
     gsap.set(letters, { rotateX: -90, yPercent: 50, opacity: 0, transformOrigin: "50% 100%" });
     ScrollTrigger.create({

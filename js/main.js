@@ -7,11 +7,18 @@ const CONFIG = {
   contactEmail: "",   // e.g. "hello@yourstudio.com" — the Contact button opens a mail to this address
   games: [
     {
-      id: "akim", name: "AKIM", genre: "Neon Survivor", accent: "#5eeaff", icon: "i_akim.png", bg: "r_akim.webp",
-      tagline: "How long can you last before the light goes out?",
-      desc: "The world was a circuit board and the switch went down. You are the last Spark against a living darkness. Auto-fire, weave through endless swarms and grow your light until the arena blazes.",
-      chips: ["Bullet heaven", "Boss fights", "Roguelite upgrades"],
-      shots: ["s_akim1.webp", "s_akim2.webp", "s_akim3.webp"], play: "",
+      id: "glowline", name: "Glowline", genre: "Neon Survivor", accent: "#5eeaff", icon: "i_glowline.png", bg: "r_akim.webp",
+      tagline: "Keep your light alive in neon space.",
+      desc: "The darkness is coming and your craft is the last light left. Steer with one thumb while your weapons fire on their own, evolve them into devastating forms and outlast endless swarms, rule-breaking levels and four giant bosses.",
+      chips: ["10 weapons, 10 evolutions", "4 giant bosses", "24-level campaign"],
+      shots: ["s_gl1.webp", "s_gl2.webp", "s_gl3.webp"], play: "",
+    },
+    {
+      id: "river", name: "Blue's River", genre: "Arcade Swimmer", accent: "#4fd8ff", icon: "i_river.png", bg: "r_river.webp",
+      tagline: "Swim upstream. Eat. Grow. Turn the tables.",
+      desc: "Start as a tiny fry dodging sharks, hooks and logs. Every bite makes you bigger — until you are the Giant Titan and the sharks are on the menu. Unlock 30 fish, each with its own power.",
+      chips: ["5 growth stages", "30 fish", "Free to play"],
+      shots: ["s_br1.webp", "s_br2.webp", "s_br3.webp"], play: "https://play.google.com/store/apps/details?id=com.emircan.upstream",
     },
     {
       id: "blockbolt", name: "BlockBolt", genre: "Sliding Block Puzzle", accent: "#a477ff", icon: "i_blockbolt.png", bg: "r_blockbolt.webp",
@@ -28,15 +35,29 @@ const CONFIG = {
       shots: ["s_sw1.webp", "s_sw2.webp", "s_sw3.webp"], play: "",
     },
     {
-      id: "river", name: "Blue's River", genre: "Arcade Swimmer", accent: "#4fd8ff", icon: "i_river.png", bg: "r_river.webp",
-      tagline: "Swim upstream. Eat. Grow. Turn the tables.",
-      desc: "Start as a tiny fry dodging sharks, hooks and logs. Every bite makes you bigger — until you are the Giant Titan and the sharks are on the menu. Unlock 30 fish, each with its own power.",
-      chips: ["5 growth stages", "30 fish", "Free to play"],
-      shots: ["s_br1.webp", "s_br2.webp", "s_br3.webp"], play: "https://play.google.com/store/apps/details?id=com.emircan.upstream",
+      id: "goomix", name: "GOOMIX", genre: "Color Mix & Merge", accent: "#ff6ac8", icon: "i_goomix.png", bg: "r_goomix.webp",
+      tagline: "Red + yellow = ?",
+      desc: "Drop squishy paint blobs into the jar and watch touching colors mix like real paint. Merge matching blobs, fill color orders and discover all 13 colors — but mix three at once and you get mud.",
+      chips: ["13 colors to discover", "Daily mix", "Cute blob outfits"],
+      shots: ["s_gm1.webp", "s_gm2.webp", "s_gm3.webp"], play: "",
+    },
+    {
+      id: "tinyarcade", name: "Tiny Arcade", genre: "13 Mini Games", accent: "#22d3ff", icon: "i_tinyarcade.png", bg: "r_tinyarcade.webp",
+      tagline: "Thirteen games. One tiny app.",
+      desc: "Sky Stack, Knife Master, Neon Snake, Merge Planets, Black Hole, Orbit Hop, Drop 2048 and more: thirteen quick one-thumb arcade games that take a second to learn and steal hours of high-score chasing.",
+      chips: ["13 games", "One-thumb play", "Endless high scores"],
+      shots: ["s_ta1.webp", "s_ta2.webp", "s_ta3.webp"], play: "",
+    },
+    {
+      id: "bakkal", name: "Bakkal", genre: "Corner Shop Sim · Working title", accent: "#ffba54", icon: "i_bakkal.png", bg: "r_bakkal.webp",
+      tagline: "Run the neighborhood corner shop.",
+      desc: "Open the shutters of a little corner shop on a warm, hand-drawn street. Serve the regulars, give the right change, keep the shelves stocked and grow your reputation one neighbor at a time.",
+      chips: ["In development", "Hand-drawn art", "Neighborhood stories"],
+      shots: ["s_bk1.webp", "s_bk2.webp", "s_bk3.webp"], play: "",
     },
   ],
   gallery: [
-    ["r_akim.webp", "AKIM"], ["r_blockbolt.webp", "BlockBolt"], ["r_sunward.webp", "Sunward"],
+    ["r_akim.webp", "Glowline"], ["r_blockbolt.webp", "BlockBolt"], ["r_sunward.webp", "Sunward"],
     ["r_river.webp", "Blue's River"], ["r_charge.webp", "War Games — The Charge"], ["r_duel.webp", "War Games — The Duel"],
     ["r_gunfight.webp", "War Games — Age of Fire"], ["r_victory.webp", "War Games — Victory"],
   ],
@@ -162,7 +183,7 @@ addEventListener("resize", () => innerWidth > 900 && setMenu(false));
 let forge = null;
 let introDone = false;  // the loader may finish before the 3D scene is ready
 const forgeReady = new Promise((r) => setTimeout(r, 450))  // let the loader paint and start drawing first
-  .then(() => import("./forge3d.js?v=16"))
+  .then(() => import("./forge3d.js?v=17"))
   .then((m) => m.initForge($("#forge"), { mobile }))
   .then((f) => {
     forge = f;
@@ -335,29 +356,16 @@ function setupScroll() {
   window.dispatchEvent(new Event("eon:scroll-ready"));
 }
 
-/* ---------- trailers ---------- */
-const VIDEOS = {
-  studio: ["assets/video/studio_trailer.mp4", "assets/img/studio_trailer_poster.jpg"],
-  war: ["assets/video/war_trailer.mp4", "assets/img/war_trailer_poster.jpg"],
-};
+/* ---------- promo video ---------- */
 const video = $("#trailer");
-function setVideo(key, autoplay) {
-  $$(".tab").forEach((t) => t.classList.toggle("is-active", t.dataset.video === key));
-  video.pause();
-  video.poster = VIDEOS[key][1];
-  video.src = VIDEOS[key][0];
-  $("#playBtn").classList.remove("is-hidden");
-  video.controls = false;
-  if (autoplay) startVideo();
-}
 function startVideo() {
   video.play();
   video.controls = true;
   $("#playBtn").classList.add("is-hidden");
 }
-$$(".tab").forEach((t) => t.addEventListener("click", () => setVideo(t.dataset.video, false)));
 $("#playBtn").addEventListener("click", startVideo);
-$$("[data-play]").forEach((b) => b.addEventListener("click", () => setTimeout(() => setVideo(b.dataset.play, true), 900)));
+video.addEventListener("ended", () => { video.controls = false; $("#playBtn").classList.remove("is-hidden"); });
+document.querySelectorAll("[data-play]").forEach((b) => b.addEventListener("click", () => setTimeout(startVideo, 900)));
 
 /* ---------- contact ---------- */
 $("#mailBtn").addEventListener("click", (e) => {

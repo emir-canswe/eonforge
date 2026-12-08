@@ -11,42 +11,43 @@ const CONFIG = {
       tagline: "Keep your light alive in neon space.",
       desc: "The darkness is coming and your craft is the last light left. Steer with one thumb while your weapons fire on their own, evolve them into devastating forms and outlast endless swarms, rule-breaking levels and four giant bosses.",
       chips: ["10 weapons, 10 evolutions", "4 giant bosses", "24-level campaign"],
-      shots: ["s_gl1.webp", "s_gl2.webp", "s_gl3.webp"], play: "",
+      shots: ["s_gl1.webp", "s_gl2.webp", "s_gl3.webp"], clip: "glowline", play: "",
     },
     {
       id: "river", name: "Blue's River", genre: "Arcade Swimmer", accent: "#4fd8ff", icon: "i_river.png", bg: "r_river.webp",
       tagline: "Swim upstream. Eat. Grow. Turn the tables.",
       desc: "Start as a tiny fry dodging sharks, hooks and logs. Every bite makes you bigger — until you are the Giant Titan and the sharks are on the menu. Unlock 30 fish, each with its own power.",
       chips: ["5 growth stages", "30 fish", "Free to play"],
-      shots: ["s_br1.webp", "s_br2.webp", "s_br3.webp"], play: "https://play.google.com/store/apps/details?id=com.emircan.upstream",
+      shots: ["s_br1.webp", "s_br2.webp", "s_br3.webp"], clip: "river", play: "https://play.google.com/store/apps/details?id=com.emircan.upstream",
     },
     {
       id: "blockbolt", name: "BlockBolt", genre: "Sliding Block Puzzle", accent: "#a477ff", icon: "i_blockbolt.png", bg: "r_blockbolt.webp",
       tagline: "Free the red block.",
       desc: "Slide the blocks, clear the path, bolt for the exit. Hand-tuned difficulty from first move to legendary, a fresh daily puzzle, a 45-second sprint and a zen mode for calm minds.",
       chips: ["500 levels", "Daily puzzle", "Sprint & Zen modes"],
-      shots: ["s_bb1.webp", "s_bb2.webp", "s_bb3.webp"], play: "",
+      shots: ["s_bb1.webp", "s_bb2.webp", "s_bb3.webp"], clip: "blockbolt", play: "",
     },
     {
       id: "sunward", name: "Sunward", genre: "Tower Stack", accent: "#5effc8", icon: "i_sunward.png", bg: "r_sunward.webp",
       tagline: "One tap. Endless tower.",
       desc: "Drop each block dead centre — whatever hangs over is sliced away. The higher you climb, the more the tower sways. Build through a night bakery, neon Babel and a hand-cut paper diorama.",
       chips: ["One-tap play", "3 worlds", "Swaying physics"],
-      shots: ["s_sw1.webp", "s_sw2.webp", "s_sw3.webp"], play: "",
+      shots: ["s_sw1.webp", "s_sw2.webp", "s_sw3.webp"], clip: "sunward", play: "",
     },
     {
       id: "goomix", name: "GOOMIX", genre: "Color Mix & Merge", accent: "#ff6ac8", icon: "i_goomix.png", bg: "r_goomix.webp",
       tagline: "Red + yellow = ?",
       desc: "Drop squishy paint blobs into the jar and watch touching colors mix like real paint. Merge matching blobs, fill color orders and discover all 13 colors — but mix three at once and you get mud.",
       chips: ["13 colors to discover", "Daily mix", "Cute blob outfits"],
-      shots: ["s_gm1.webp", "s_gm2.webp", "s_gm3.webp"], play: "",
+      shots: ["s_gm1.webp", "s_gm2.webp", "s_gm3.webp"], clip: "goomix", play: "",
     },
     {
       id: "tinyarcade", name: "Tiny Arcade", genre: "13 Mini Games", accent: "#22d3ff", icon: "i_tinyarcade.png", bg: "r_tinyarcade.webp",
       tagline: "Thirteen games. One tiny app.",
       desc: "Sky Stack, Knife Master, Neon Snake, Merge Planets, Black Hole, Orbit Hop, Drop 2048 and more: thirteen quick one-thumb arcade games that take a second to learn and steal hours of high-score chasing.",
       chips: ["13 games", "One-thumb play", "Endless high scores"],
-      shots: ["s_ta1.webp", "s_ta2.webp", "s_ta3.webp"], play: "",
+      shots: ["s_ta1.webp", "s_ta2.webp", "s_ta3.webp"], clip: "tinyarcade", play: "",
+      minis: ["Sky Stack", "Color Rush", "Wall Jump", "Knife Master", "Ball Storm", "Drop 2048", "Merge Planets", "Black Hole", "Last Survivor", "Neon Snake", "Orbit Hop", "Skill Issue", "Ember"],
     },
     {
       id: "bakkal", name: "Bakkal", genre: "Corner Shop Sim · Working title", accent: "#ffba54", icon: "i_bakkal.png", bg: "r_bakkal.webp",
@@ -57,8 +58,8 @@ const CONFIG = {
     },
   ],
   gallery: [
-    ["r_akim.webp", "Glowline"], ["r_blockbolt.webp", "BlockBolt"], ["r_sunward.webp", "Sunward"],
-    ["r_river.webp", "Blue's River"], ["r_charge.webp", "War Games — The Charge"], ["r_duel.webp", "War Games — The Duel"],
+    ["r_akim.webp", "Glowline"], ["r_river.webp", "Blue's River"], ["r_blockbolt.webp", "BlockBolt"], ["r_sunward.webp", "Sunward"],
+    ["r_goomix.webp", "GOOMIX"], ["r_tinyarcade.webp", "Tiny Arcade"], ["r_bakkal.webp", "Bakkal — Coming soon"], ["r_charge.webp", "War Games — The Charge"], ["r_duel.webp", "War Games — The Duel"],
     ["r_gunfight.webp", "War Games — Age of Fire"], ["r_victory.webp", "War Games — Victory"],
   ],
 };
@@ -66,6 +67,8 @@ const CONFIG = {
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const mobile = window.matchMedia("(max-width: 900px)").matches || window.matchMedia("(hover: none)").matches;
+// real gameplay loops play inside the phones, unless the visitor asked for less motion or less data
+const useClips = !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !(navigator.connection && navigator.connection.saveData);
 const R = (f) => (window.innerWidth <= 900 ? f.replace(".webp", "_m.webp") : f);  // phones get the lighter renders
 gsap.registerPlugin(ScrollTrigger);
 document.body.classList.add("is-loading");
@@ -76,8 +79,10 @@ function gameHTML(g, i) {
   const store = g.play
     ? `<a class="btn btn--store magnetic" href="${g.play}" target="_blank" rel="noopener"><span>&#9654;&nbsp; Get it on Google Play</span></a>`
     : `<span class="btn btn--soon"><span>Coming soon</span></span>`;
+  const clip = useClips && g.clip;
+  const minis = g.minis ? `<ul class="game__minis" aria-label="The ${g.minis.length} games in ${g.name}">${g.minis.map((m, k) => `<li><b>${String(k + 1).padStart(2, "0")}</b>${m}</li>`).join("")}</ul>` : "";
   return `
-  <article class="game" id="game-${g.id}" style="--accent:${g.accent}">
+  <article class="game${clip ? " has-clip" : ""}" id="game-${g.id}" style="--accent:${g.accent}">
     <div class="game__bg" data-bg="assets/img/${R(g.bg)}"></div>
     <div class="game__shade"></div>
     <div class="game__num">0${i + 1}</div>
@@ -89,17 +94,18 @@ function gameHTML(g, i) {
         <p class="game__tag">${g.tagline}</p>
         <p class="game__desc">${g.desc}</p>
         <div class="game__chips">${g.chips.map((c) => `<span class="chip">${c}</span>`).join("")}</div>
+        ${minis}
         ${store}
       </div>
       <div class="phone-wrap">
         <div class="orb"></div>
         <div class="phone-tilt">
           <div class="phone tilt">
-            <div class="phone__screen">${g.shots.map((s, k) => `<img src="assets/img/${s}" alt="${g.name} screenshot ${k + 1}" loading="lazy" class="${k === 0 ? "is-on" : ""}">`).join("")}</div>
+            <div class="phone__screen">${clip ? `<video class="phone__vid" muted loop playsinline preload="none" poster="assets/img/p_${g.clip}.webp" data-src="assets/video/games/v_${g.clip}.mp4" aria-label="${g.name} gameplay"></video>` : ""}${g.shots.map((s, k) => `<img src="assets/img/${s}" alt="${g.name} screenshot ${k + 1}" loading="lazy" class="${k === 0 ? "is-on" : ""}">`).join("")}</div>
             <div class="phone__shine"></div>
           </div>
         </div>
-        <div class="phone__dots">${g.shots.map((_, k) => `<i class="${k === 0 ? "is-on" : ""}"></i>`).join("")}</div>
+        ${clip ? `<p class="phone__live"><i></i>Live gameplay</p>` : `<div class="phone__dots">${g.shots.map((_, k) => `<i class="${k === 0 ? "is-on" : ""}"></i>`).join("")}</div>`}
       </div>
     </div>
   </article>`;
@@ -119,6 +125,18 @@ $$(".split").forEach((el) => {
 $$(".words").forEach((el) => {
   el.innerHTML = el.textContent.split(/\s+/).map((w) => `<span class="wd">${w}</span>`).join(" ");
 });
+
+/* gameplay loops: load when their phone comes near, play only while it is on screen */
+{
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    const v = e.target;
+    if (e.isIntersecting) {
+      if (!v.src) { v.src = v.dataset.src; v.preload = "auto"; }
+      v.play().catch(() => {});
+    } else if (!v.paused) v.pause();
+  }), { threshold: 0.2 });
+  $$(".phone__vid").forEach((v) => io.observe(v));
+}
 
 /* 4K backgrounds load only when their section comes near */
 {
@@ -279,11 +297,13 @@ function setupScroll() {
   // games: each one pins, the background pushes in, text rises, the phone turns and flips through screenshots
   mm.add("(min-width: 901px)", () => {
     $$(".game").forEach((sec) => {
-      const shots = $$(".phone__screen img", sec), dots = $$(".phone__dots i", sec);
+      const flip = !sec.classList.contains("has-clip");
+      const shots = flip ? $$(".phone__screen img", sec) : [], dots = $$(".phone__dots i", sec);
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sec, start: "top top", end: "+=180%", pin: true, scrub: 0.8,
           onUpdate: (s) => {
+            if (!shots.length) return;
             const k = Math.min(shots.length - 1, Math.floor(s.progress * shots.length * 0.999));
             shots.forEach((im, i) => im.classList.toggle("is-on", i === k));
             dots.forEach((d, i) => d.classList.toggle("is-on", i === k));
@@ -312,6 +332,7 @@ function setupScroll() {
   mm.add("(max-width: 900px)", () => {
     $$(".game").forEach((sec) => {
       gsap.to($$(".game__text > *", sec), { opacity: 1, y: 0, stagger: 0.07, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: sec, start: "top 70%" } });
+      if (sec.classList.contains("has-clip")) return;
       const shots = $$(".phone__screen img", sec), dots = $$(".phone__dots i", sec);
       let k = 0;
       setInterval(() => {

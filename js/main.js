@@ -1,4 +1,5 @@
 // Eon Forge website: content, scroll choreography (GSAP + ScrollTrigger + Lenis) and the 3D hero.
+import { L, isTR, applyStatic, GAMES_TR, CAPTIONS_TR, takeFastReturn } from "./i18n.js?v=2";
 
 /* =================================================================================
    EDIT HERE: store links and contact. Leave "play" empty to show "Coming soon".
@@ -7,42 +8,42 @@ const CONFIG = {
   contactEmail: "",   // e.g. "hello@yourstudio.com" — the Contact button opens a mail to this address
   games: [
     {
-      id: "glowline", name: "Glowline", genre: "Neon Survivor", accent: "#5eeaff", icon: "i_glowline.png", bg: "r_akim.webp",
+      id: "glowline", name: "Glowline", genre: "Neon Survivor", accent: "#5eeaff", icon: "ic_glowline.webp", bg: "r_akim.webp",
       tagline: "Keep your light alive in neon space.",
       desc: "The darkness is coming and your craft is the last light left. Steer with one thumb while your weapons fire on their own, evolve them into devastating forms and outlast endless swarms, rule-breaking levels and four giant bosses.",
       chips: ["10 weapons, 10 evolutions", "4 giant bosses", "24-level campaign"],
       shots: ["s_gl1.webp", "s_gl2.webp", "s_gl3.webp"], clip: "glowline", play: "",
     },
     {
-      id: "river", name: "Blue's River", genre: "Arcade Swimmer", accent: "#4fd8ff", icon: "i_river.png", bg: "r_river.webp",
+      id: "river", name: "Blue's River", genre: "Arcade Swimmer", accent: "#4fd8ff", icon: "ic_river.webp", bg: "r_blueriver.webp",
       tagline: "Swim upstream. Eat. Grow. Turn the tables.",
       desc: "Start as a tiny fry dodging sharks, hooks and logs. Every bite makes you bigger — until you are the Giant Titan and the sharks are on the menu. Unlock 30 fish, each with its own power.",
       chips: ["5 growth stages", "30 fish", "Free to play"],
       shots: ["s_br1.webp", "s_br2.webp", "s_br3.webp"], clip: "river", play: "https://play.google.com/store/apps/details?id=com.emircan.upstream",
     },
     {
-      id: "blockbolt", name: "BlockBolt", genre: "Sliding Block Puzzle", accent: "#a477ff", icon: "i_blockbolt.png", bg: "r_blockbolt.webp",
+      id: "blockbolt", name: "BlockBolt", genre: "Sliding Block Puzzle", accent: "#a477ff", icon: "ic_blockbolt.webp", bg: "r_blockbolt.webp",
       tagline: "Free the red block.",
       desc: "Slide the blocks, clear the path, bolt for the exit. Hand-tuned difficulty from first move to legendary, a fresh daily puzzle, a 45-second sprint and a zen mode for calm minds.",
       chips: ["500 levels", "Daily puzzle", "Sprint & Zen modes"],
       shots: ["s_bb1.webp", "s_bb2.webp", "s_bb3.webp"], clip: "blockbolt", play: "",
     },
     {
-      id: "sunward", name: "Sunward", genre: "Tower Stack", accent: "#5effc8", icon: "i_sunward.png", bg: "r_sunward.webp",
+      id: "sunward", name: "Sunward", genre: "Tower Stack", accent: "#5effc8", icon: "ic_sunward.webp", bg: "r_sunward.webp",
       tagline: "One tap. Endless tower.",
       desc: "Drop each block dead centre — whatever hangs over is sliced away. The higher you climb, the more the tower sways. Build through a night bakery, neon Babel and a hand-cut paper diorama.",
       chips: ["One-tap play", "3 worlds", "Swaying physics"],
       shots: ["s_sw1.webp", "s_sw2.webp", "s_sw3.webp"], clip: "sunward", play: "",
     },
     {
-      id: "goomix", name: "GOOMIX", genre: "Color Mix & Merge", accent: "#ff6ac8", icon: "i_goomix.png", bg: "r_goomix.webp",
+      id: "goomix", name: "GOOMIX", genre: "Color Mix & Merge", accent: "#ff6ac8", icon: "ic_goomix.webp", bg: "r_goomix.webp",
       tagline: "Red + yellow = ?",
       desc: "Drop squishy paint blobs into the jar and watch touching colors mix like real paint. Merge matching blobs, fill color orders and discover all 13 colors — but mix three at once and you get mud.",
       chips: ["13 colors to discover", "Daily mix", "Cute blob outfits"],
       shots: ["s_gm1.webp", "s_gm2.webp", "s_gm3.webp"], clip: "goomix", play: "",
     },
     {
-      id: "tinyarcade", name: "Tiny Arcade", genre: "13 Mini Games", accent: "#22d3ff", icon: "i_tinyarcade.png", bg: "r_tinyarcade.webp",
+      id: "tinyarcade", name: "Tiny Arcade", genre: "13 Mini Games", accent: "#22d3ff", icon: "ic_tinyarcade.webp", bg: "r_tinyarcade.webp",
       tagline: "Thirteen games. One tiny app.",
       desc: "Sky Stack, Knife Master, Neon Snake, Merge Planets, Black Hole, Orbit Hop, Drop 2048 and more: thirteen quick one-thumb arcade games that take a second to learn and steal hours of high-score chasing.",
       chips: ["13 games", "One-thumb play", "Endless high scores"],
@@ -50,7 +51,7 @@ const CONFIG = {
       minis: ["Sky Stack", "Color Rush", "Wall Jump", "Knife Master", "Ball Storm", "Drop 2048", "Merge Planets", "Black Hole", "Last Survivor", "Neon Snake", "Orbit Hop", "Skill Issue", "Ember"],
     },
     {
-      id: "bakkal", name: "Bakkal", genre: "Corner Shop Sim · Working title", accent: "#ffba54", icon: "i_bakkal.png", bg: "r_bakkal.webp",
+      id: "bakkal", name: "Bakkal", genre: "Corner Shop Sim · Working title", accent: "#ffba54", icon: "ic_bakkal.webp", bg: "r_bakkal.webp",
       tagline: "Run the neighborhood corner shop.",
       desc: "Open the shutters of a little corner shop on a warm, hand-drawn street. Serve the regulars, give the right change, keep the shelves stocked and grow your reputation one neighbor at a time.",
       chips: ["In development", "Hand-drawn art", "Neighborhood stories"],
@@ -58,7 +59,7 @@ const CONFIG = {
     },
   ],
   gallery: [
-    ["r_akim.webp", "Glowline"], ["r_river.webp", "Blue's River"], ["r_blockbolt.webp", "BlockBolt"], ["r_sunward.webp", "Sunward"],
+    ["r_akim.webp", "Glowline"], ["r_blueriver.webp", "Blue's River"], ["r_blockbolt.webp", "BlockBolt"], ["r_sunward.webp", "Sunward"],
     ["r_goomix.webp", "GOOMIX"], ["r_tinyarcade.webp", "Tiny Arcade"], ["r_bakkal.webp", "Bakkal — Coming soon"], ["r_charge.webp", "War Games — The Charge"], ["r_duel.webp", "War Games — The Duel"],
     ["r_gunfight.webp", "War Games — Age of Fire"], ["r_victory.webp", "War Games — Victory"],
   ],
@@ -73,14 +74,21 @@ const R = (f) => (window.innerWidth <= 900 ? f.replace(".webp", "_m.webp") : f);
 gsap.registerPlugin(ScrollTrigger);
 document.body.classList.add("is-loading");
 $("#year").textContent = new Date().getFullYear();
+// Turkish copy goes in before anything is built or split into words
+applyStatic();
+if (isTR) {
+  CONFIG.games.forEach((g) => Object.assign(g, GAMES_TR[g.id] || {}));
+  CONFIG.gallery = CONFIG.gallery.map(([img, cap]) => [img, CAPTIONS_TR[cap] || cap]);
+}
+const fastReturn = takeFastReturn();  // set when the visitor just switched language
 
 /* ---------- build content ---------- */
 function gameHTML(g, i) {
   const store = g.play
-    ? `<a class="btn btn--store magnetic" href="${g.play}" target="_blank" rel="noopener"><span>&#9654;&nbsp; Get it on Google Play</span></a>`
-    : `<span class="btn btn--soon"><span>Coming soon</span></span>`;
+    ? `<a class="btn btn--store magnetic" href="${g.play}" target="_blank" rel="noopener"><span>&#9654;&nbsp; ${L("Get it on Google Play", "Google Play'den indir")}</span></a>`
+    : `<span class="btn btn--soon"><span>${L("Coming soon", "Çok yakında")}</span></span>`;
   const clip = useClips && g.clip;
-  const minis = g.minis ? `<ul class="game__minis" aria-label="The ${g.minis.length} games in ${g.name}">${g.minis.map((m, k) => `<li><b>${String(k + 1).padStart(2, "0")}</b>${m}</li>`).join("")}</ul>` : "";
+  const minis = g.minis ? `<ul class="game__minis" aria-label="${L(`The ${g.minis.length} games in ${g.name}`, `${g.name} içindeki ${g.minis.length} oyun`)}">${g.minis.map((m, k) => `<li><b>${String(k + 1).padStart(2, "0")}</b>${m}</li>`).join("")}</ul>` : "";
   return `
   <article class="game${clip ? " has-clip" : ""}" id="game-${g.id}" style="--accent:${g.accent}">
     <div class="game__bg" data-bg="assets/img/${R(g.bg)}"></div>
@@ -88,11 +96,10 @@ function gameHTML(g, i) {
     <div class="game__num">0${i + 1}</div>
     <div class="game__inner">
       <div class="game__text">
-        <img class="game__icon" src="assets/img/${g.icon}" alt="${g.name} icon" loading="lazy">
+        <img class="game__icon" src="assets/img/${g.icon}" alt="${g.name} ${L("icon", "simgesi")}" loading="lazy">
         <p class="game__genre">${g.genre}</p>
-        <h3 class="game__title">${g.name}</h3>
+        <h3 class="game__title" lang="en">${g.name}</h3>
         <p class="game__tag">${g.tagline}</p>
-        <p class="game__desc">${g.desc}</p>
         <div class="game__chips">${g.chips.map((c) => `<span class="chip">${c}</span>`).join("")}</div>
         ${minis}
         ${store}
@@ -101,18 +108,18 @@ function gameHTML(g, i) {
         <div class="orb"></div>
         <div class="phone-tilt">
           <div class="phone tilt">
-            <div class="phone__screen">${clip ? `<video class="phone__vid" muted loop playsinline preload="none" poster="assets/img/p_${g.clip}.webp" data-src="assets/video/games/v_${g.clip}.mp4" aria-label="${g.name} gameplay"></video>` : ""}${g.shots.map((s, k) => `<img src="assets/img/${s}" alt="${g.name} screenshot ${k + 1}" loading="lazy" class="${k === 0 ? "is-on" : ""}">`).join("")}</div>
+            <div class="phone__screen">${clip ? `<video class="phone__vid" muted loop playsinline preload="none" poster="assets/img/p_${g.clip}.webp" data-src="assets/video/games/v_${g.clip}.mp4" aria-label="${g.name} ${L("gameplay", "oynanışı")}"></video>` : ""}${g.shots.map((s, k) => `<img src="assets/img/${s}" alt="${g.name} ${L("screenshot", "ekran görüntüsü")} ${k + 1}" loading="lazy" class="${k === 0 ? "is-on" : ""}">`).join("")}</div>
             <div class="phone__shine"></div>
           </div>
         </div>
-        ${clip ? `<p class="phone__live"><i></i>Live gameplay</p>` : `<div class="phone__dots">${g.shots.map((_, k) => `<i class="${k === 0 ? "is-on" : ""}"></i>`).join("")}</div>`}
+        ${clip ? `<p class="phone__live"><i></i>${L("Live gameplay", "Canlı oynanış")}</p>` : `<div class="phone__dots">${g.shots.map((_, k) => `<i class="${k === 0 ? "is-on" : ""}"></i>`).join("")}</div>`}
       </div>
     </div>
   </article>`;
 }
 $("#gameList").innerHTML = CONFIG.games.map(gameHTML).join("");
 $("#galleryTrack").innerHTML = CONFIG.gallery
-  .map(([img, cap]) => `<figure class="shot tilt"><img src="assets/img/${R(img)}" alt="${cap}" loading="lazy"><figcaption>${cap}</figcaption></figure>`)
+  .map(([img, cap]) => `<figure class="shot tilt"><img src="assets/img/${R(img)}" alt="${cap}" loading="lazy"><figcaption${cap.includes("—") ? "" : ' lang="en"'}>${cap}</figcaption></figure>`)
   .join("");
 
 // split headings into words
@@ -189,7 +196,7 @@ ScrollTrigger.create({ start: 80, onUpdate: (s) => $("#nav").classList.toggle("i
 function setMenu(open) {
   document.body.classList.toggle("menu-open", open);
   $("#burger").setAttribute("aria-expanded", open);
-  $("#burger").setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  $("#burger").setAttribute("aria-label", open ? L("Close menu", "Menüyü kapat") : L("Open menu", "Menüyü aç"));
   $("#mnav").setAttribute("aria-hidden", !open);
   open ? lenis.stop() : lenis.start();
 }
@@ -200,8 +207,8 @@ addEventListener("resize", () => innerWidth > 900 && setMenu(false));
 /* ---------- 3D hero ---------- */
 let forge = null;
 let introDone = false;  // the loader may finish before the 3D scene is ready
-const forgeReady = new Promise((r) => setTimeout(r, 450))  // let the loader paint and start drawing first
-  .then(() => import("./forge3d.js?v=17"))
+const forgeReady = new Promise((r) => setTimeout(r, 60))  // let the loader paint first
+  .then(() => import("./forge3d.js?v=19"))
   .then((m) => m.initForge($("#forge"), { mobile }))
   .then((f) => {
     forge = f;
@@ -239,13 +246,13 @@ function runLoader() {
   const bump = () => showProgress(Math.min(100, Math.round((++done / total) * 100)));
   const waits = imgs.map((i) => (i.complete ? (bump(), Promise.resolve()) : new Promise((r) => { i.onload = i.onerror = () => (bump(), r()); })));
   waits.push(forgeReady.then(bump));
-  const minTime = new Promise((r) => setTimeout(r, 1900));  // let the trace finish drawing
-  return Promise.all([Promise.race([Promise.all(waits), new Promise((r) => setTimeout(r, 6000))]), minTime]);
+  const minTime = new Promise((r) => setTimeout(r, fastReturn != null ? 250 : 1000));  // let the trace finish drawing
+  return Promise.all([Promise.race([Promise.all(waits), new Promise((r) => setTimeout(r, 3500))]), minTime]);
 }
 
 runLoader().then(() => {
   showProgress(100);
-  const tl = gsap.timeline({ delay: 0.5 });
+  const tl = gsap.timeline({ delay: 0.15 });
   tl.to(".loader__stroke", { opacity: 0, duration: 0.3 })
     .to("#loaderCore", { scale: 1.12, filter: "brightness(1.8) drop-shadow(0 0 40px rgba(34,211,255,.9))", duration: 0.35, ease: "power2.out" }, 0)
     .to("#loaderCore", { scale: 0.6, opacity: 0, duration: 0.45, ease: "power3.in" }, 0.4)
@@ -257,6 +264,7 @@ runLoader().then(() => {
     .add(() => {
       document.body.classList.remove("is-loading");
       lenis.start();
+      if (fastReturn) requestAnimationFrame(() => lenis.scrollTo(fastReturn, { immediate: true, force: true }));
       introDone = true;
       if (forge) forge.play(revealHero);
       else setTimeout(revealHero, 300);

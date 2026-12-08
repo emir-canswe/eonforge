@@ -5,7 +5,6 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 function inside(pt, poly) {
   let c = false;
@@ -47,12 +46,13 @@ const radial = (inner, outer) => canvasTex(128, 128, (g) => {
   g.fillRect(0, 0, 128, 128);
 });
 
-// a soft beam: bright at the base, fading upward and to the sides
+// a thin beam: strongest a little above the base (the base hides behind the logo), fading upward and to the sides
 const beamTex = () => canvasTex(64, 256, (g, w, h) => {
   const v = g.createLinearGradient(0, h, 0, 0);
-  v.addColorStop(0, "rgba(90, 107, 255,0.9)");
-  v.addColorStop(0.35, "rgba(50, 102, 255,0.35)");
-  v.addColorStop(1, "rgba(30, 104, 255,0)");
+  v.addColorStop(0, "rgba(60, 100, 255,0)");
+  v.addColorStop(0.18, "rgba(70, 110, 255,0.75)");
+  v.addColorStop(0.5, "rgba(60, 95, 255,0.22)");
+  v.addColorStop(1, "rgba(40, 80, 255,0)");
   g.fillStyle = v;
   g.fillRect(0, 0, w, h);
   g.globalCompositeOperation = "destination-in";
@@ -63,6 +63,76 @@ const beamTex = () => canvasTex(64, 256, (g, w, h) => {
   g.fillStyle = s;
   g.fillRect(0, 0, w, h);
 });
+
+// studio reflections: a black void with a few soft light panels, so the metal shows crisp highlight strips and a
+// top-to-bottom sheen instead of the flat grey of a lit room
+function studioEnv() {
+  const env = new THREE.Scene();
+  const sheen = canvasTex(4, 256, (g, w, h) => {
+    const v = g.createLinearGradient(0, 0, 0, h);
+    v.addColorStop(0, "#6a7088");
+    v.addColorStop(0.36, "#2a2e3c");
+    v.addColorStop(0.45, "#ffffff");   // a bright horizon band: glides over the metal as the logo turns
+    v.addColorStop(0.5, "#5a6078");
+    v.addColorStop(0.62, "#141720");
+    v.addColorStop(1, "#000000");
+    g.fillStyle = v;
+    g.fillRect(0, 0, w, h);
+  });
+  const panel = (w, h, color, k, pos, map) => {
+    const m = new THREE.MeshBasicMaterial({ color, map: map || null, side: THREE.DoubleSide });
+    m.color.multiplyScalar(k);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+    p.position.set(...pos);
+    p.lookAt(0, 0, 0);
+    env.add(p);
+  };
+  panel(16, 12, 0xd6deff, 1.0, [0, 1.2, 9], sheen);  // big softbox behind the camera: the sheen on the front faces
+  panel(12, 1.4, 0xffffff, 5, [0, 8, 1]);             // top strip: bright bevel tops
+  panel(1.2, 9, 0x3d78ff, 4, [-8, 0, 2.5]);           // cold blue strip, left
+  panel(1.2, 9, 0x8b5cf6, 3, [8, 0, 1.5]);            // violet strip, right
+  panel(14, 2, 0x18264d, 1, [0, -7, 3]);              // faint floor bounce
+  return env;
+}
+
+// emblem ring that frames the logo after the impact: two thin circles, tick marks, a few bright arcs
+const ringTex = () => {
+  const t = canvasTex(1024, 1024, (g, w) => {
+    const c = w / 2;
+    g.lineCap = "round";
+    g.strokeStyle = "rgba(120, 150, 255, 0.85)";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(c, c, c * 0.94, 0, Math.PI * 2);
+    g.stroke();
+    g.strokeStyle = "rgba(90, 120, 255, 0.35)";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(c, c, c * 0.86, 0, Math.PI * 2);
+    g.stroke();
+    for (let i = 0; i < 120; i++) {
+      const a = (i / 120) * Math.PI * 2, long = i % 10 === 0;
+      const r0 = c * (long ? 0.865 : 0.885), r1 = c * 0.915;
+      g.strokeStyle = long ? "rgba(170, 190, 255, 0.9)" : "rgba(110, 140, 255, 0.4)";
+      g.lineWidth = long ? 3 : 1.5;
+      g.beginPath();
+      g.moveTo(c + Math.cos(a) * r0, c + Math.sin(a) * r0);
+      g.lineTo(c + Math.cos(a) * r1, c + Math.sin(a) * r1);
+      g.stroke();
+    }
+    g.strokeStyle = "rgba(200, 215, 255, 1)";
+    g.lineWidth = 6;
+    g.shadowColor = "rgba(80, 130, 255, 1)";
+    g.shadowBlur = 18;
+    for (const [a0, a1] of [[-0.35, 0.35], [Math.PI - 0.35, Math.PI + 0.35], [Math.PI / 2 - 0.12, Math.PI / 2 + 0.12], [-Math.PI / 2 - 0.12, -Math.PI / 2 + 0.12]]) {
+      g.beginPath();
+      g.arc(c, c, c * 0.94, a0, a1);
+      g.stroke();
+    }
+  });
+  t.anisotropy = 4;
+  return t;
+};
 
 const DRIFT_VS = `
   uniform float uTime; uniform float uSpeed; uniform float uPx; uniform float uRise;
@@ -132,13 +202,13 @@ export async function initForge(canvas, { mobile = false } = {}) {
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
   camera.position.set(0, 0, DIST);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = pmrem.fromScene(studioEnv(), 0.02).texture;
 
-  scene.add(new THREE.AmbientLight(0x8fa8ff, 0.12));
-  const key = new THREE.DirectionalLight(0xe0e2ff, 1.6);
+  scene.add(new THREE.AmbientLight(0x8fa8ff, 0.06));
+  const key = new THREE.DirectionalLight(0xf0f2ff, 2.2);
   key.position.set(-3, 4, 6);
   scene.add(key);
-  const cold = new THREE.DirectionalLight(0x5aa8ff, 1.4);  // steel-blue rim from the left
+  const cold = new THREE.DirectionalLight(0x5aa8ff, 1.6);  // steel-blue rim from the left
   cold.position.set(-6, 1, -2);
   scene.add(cold);
   const rim = new THREE.PointLight(0x8b5cf6, 14, 12, 1.5);
@@ -147,12 +217,26 @@ export async function initForge(canvas, { mobile = false } = {}) {
   const flash = new THREE.PointLight(0x607eff, 0, 10, 1.6);
   flash.position.set(0, 0, 1.6);
   scene.add(flash);
+  const sweep = new THREE.PointLight(0xdde6ff, 0, 7, 2);    // the shine that glides across the metal now and then
+  sweep.position.set(-4, 0.6, 1.4);
+  scene.add(sweep);
 
   const data = await (await fetch("assets/data/logo_shapes.json")).json();
-  const iron = new THREE.MeshPhysicalMaterial({ color: 0x1b1d22, metalness: 0.95, roughness: 0.26, envMapIntensity: 1.5, clearcoat: 0.6, clearcoatRoughness: 0.18 });
-  const fire = new THREE.MeshStandardMaterial({ color: 0x2bd5ff, emissive: 0x0aa8ff, emissiveIntensity: 0.0, metalness: 0.25, roughness: 0.35 });
+  // dark polished gunmetal (the logo's anvil and letters are black): the sheen and bevel glints carry the shape
+  const iron = new THREE.MeshPhysicalMaterial({ color: 0x6d7588, metalness: 1.0, roughness: 0.24, envMapIntensity: 1.5, clearcoat: 0.6, clearcoatRoughness: 0.06 });
+  const steel = iron.clone();  // the EON letters a shade brighter, so the name reads first
+  steel.color.set(0xa3abc0);
+  // the fire parts glow like neon: a saturated face and brighter rims (fresnel), so they never wash out to white
+  const FIRE_ON = 1.0;
+  const neon = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+      float fres = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0);
+      totalEmissiveRadiance = totalEmissiveRadiance * (0.75 + fres) + vec3(0.45, 0.72, 1.0) * length(emissive) * 1.9 * fres;`);
+  };
+  const fire = new THREE.MeshStandardMaterial({ color: 0x0a1c44, emissive: 0x3a78ff, emissiveIntensity: 0.0, metalness: 0.1, roughness: 0.25 });
   const fireDim = fire.clone();
-  const parts = { anvil: [0.34, iron], flame: [0.16, fire], eon: [0.22, iron], forge: [0.1, fireDim] };
+  fire.onBeforeCompile = fireDim.onBeforeCompile = neon;
+  const parts = { anvil: [0.34, iron], flame: [0.16, fire], eon: [0.22, steel], forge: [0.1, fireDim] };
   const logo = new THREE.Group();
   const pieces = {};
   for (const [name, [depth, mat]] of Object.entries(parts)) {
@@ -177,21 +261,40 @@ export async function initForge(canvas, { mobile = false } = {}) {
   // god rays fanning out behind the logo
   const rays = new THREE.Group();
   const bt = beamTex();
-  for (let i = 0; i < 9; i++) {
+  const RAYS = 13;
+  for (let i = 0; i < RAYS; i++) {
     const m = new THREE.MeshBasicMaterial({ map: bt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, side: THREE.DoubleSide });
-    const beam = new THREE.Mesh(new THREE.PlaneGeometry(0.9 + Math.random() * 0.7, 7), m);
-    beam.geometry.translate(0, 3.5, 0);
-    beam.rotation.z = (i / 8 - 0.5) * 2.4 + (Math.random() - 0.5) * 0.15;
+    const len = 6 + Math.random() * 3;
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(0.22 + Math.random() * 0.45, len), m);
+    beam.geometry.translate(0, len / 2, 0);
+    beam.rotation.z = (i / (RAYS - 1) - 0.5) * 2.2 + (Math.random() - 0.5) * 0.12;
     beam.userData.base = beam.rotation.z;
     beam.userData.ph = Math.random() * 6.28;
+    beam.userData.op = 0.1 + 0.12 * Math.random();
     rays.add(beam);
   }
   rays.position.set(0, -0.2, -2.2);
   holder.add(rays);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: radial("rgba(40, 98, 255,0.28)", "rgba(10, 107, 255,0)"), blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
-  halo.scale.set(6.5, 6.5, 1);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: radial("rgba(40, 98, 255,0.09)", "rgba(10, 107, 255,0)"), blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
+  halo.scale.set(7.5, 7.5, 1);
   halo.position.set(0, 0.2, -1.6);
   holder.add(halo);
+  // a dark plate right behind the logo keeps its silhouette crisp against the rays
+  const plateTex = canvasTex(128, 128, (g) => {
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, "rgba(2, 3, 8,0.9)");
+    gr.addColorStop(0.5, "rgba(2, 3, 8,0.75)");
+    gr.addColorStop(1, "rgba(2, 3, 8,0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 128, 128);
+  });
+  const plate = new THREE.Sprite(new THREE.SpriteMaterial({ map: plateTex, depthWrite: false }));
+  plate.scale.set(4.4, 3.8, 1);
+  plate.position.set(0, 0, -1.0);
+  holder.add(plate);
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 4.0), new THREE.MeshBasicMaterial({ map: ringTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
+  ring.position.set(0, 0.1, -1.3);
+  holder.add(ring);
 
   const embers = drift(mobile ? 260 : 650, [0.15, 0.30, 1.00], 0.45, 2.2, 1.0, px);
   const dust = drift(mobile ? 160 : 420, [0.45, 0.65, 1.00], 0.12, 1.6, 0.4, px);
@@ -224,7 +327,8 @@ export async function initForge(canvas, { mobile = false } = {}) {
   const composer = new EffectComposer(renderer, rt);
   composer.setPixelRatio(px);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.45, 0.8);
+  const BLOOM = 0.42;  // only true highlights (emissive rims, the impact flash) bloom; the metal stays sharp
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), BLOOM, 0.32, 0.95);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
@@ -280,12 +384,18 @@ export async function initForge(canvas, { mobile = false } = {}) {
     tl.add(() => {
       burstMat.uniforms.uStart.value = clock.getElapsedTime();
       gsap.fromTo(flash, { intensity: 150 }, { intensity: 0, duration: 1.4, ease: "power2.out" });
-      gsap.fromTo(fire, { emissiveIntensity: 5 }, { emissiveIntensity: 1.0, duration: 1.6, ease: "power2.out" });
-      gsap.fromTo(fireDim, { emissiveIntensity: 3 }, { emissiveIntensity: 0.75, duration: 1.6, ease: "power2.out" });
+      gsap.fromTo(fire, { emissiveIntensity: 5 }, { emissiveIntensity: FIRE_ON, duration: 1.6, ease: "power2.out" });
+      gsap.fromTo(fireDim, { emissiveIntensity: 3 }, { emissiveIntensity: FIRE_ON * 0.8, duration: 1.6, ease: "power2.out" });
       gsap.fromTo(logo.scale, { x: 1.06, y: 1.06, z: 1.06 }, { x: 1, y: 1, z: 1, duration: 0.7, ease: "back.out(3)" });
-      rays.children.forEach((b, i) => gsap.fromTo(b.material, { opacity: 0 }, { opacity: 0.32 + 0.2 * Math.random(), duration: 1.6, delay: i * 0.03, ease: "power2.out" }));
+      rays.children.forEach((b, i) => gsap.fromTo(b.material, { opacity: 0 }, { opacity: b.userData.op, duration: 1.6, delay: i * 0.03, ease: "power2.out" }));
       gsap.fromTo(rays.scale, { x: 0.2, y: 0.2 }, { x: 1, y: 1, duration: 1.8, ease: "expo.out" });
       gsap.to(halo.material, { opacity: 1, duration: 1.2 });
+      gsap.fromTo(ring.material, { opacity: 0 }, { opacity: 0.55, duration: 1.4, delay: 0.15, ease: "power2.out" });
+      gsap.fromTo(ring.scale, { x: 0.7, y: 0.7 }, { x: 1, y: 1, duration: 1.6, delay: 0.1, ease: "expo.out" });
+      // a slow shine across the metal: first right after the hit, then every few seconds
+      gsap.timeline({ delay: 0.9, repeat: -1, repeatDelay: 5.5 })
+        .fromTo(sweep.position, { x: -4 }, { x: 4, duration: 1.8, ease: "sine.inOut" }, 0)
+        .fromTo(sweep, { intensity: 0 }, { intensity: 26, duration: 0.6, yoyo: true, repeat: 1, repeatDelay: 0.6, ease: "sine.inOut" }, 0);
       if (onImpact) onImpact();
     }, 1.75);
     intro = tl;
@@ -296,14 +406,15 @@ export async function initForge(canvas, { mobile = false } = {}) {
   let settled = false;
   let running = false;           // nothing renders behind the loader; play() starts the loop
   let pr = px, slowFrames = 0, last = performance.now();
+  const MIN_PR = mobile ? 1 : Math.min(px, 1.25);  // never let the logo go soft on desktop screens
   function adapt() {
     // drop the resolution step by step if the machine cannot keep ~45 fps
     const now = performance.now(), dt = now - last;
     last = now;
     if (dt > 24 && dt < 200) slowFrames++;
     else slowFrames = Math.max(0, slowFrames - 1);
-    if (slowFrames > 40 && pr > 1) {
-      pr = Math.max(1, pr - 0.25);
+    if (slowFrames > 40 && pr > MIN_PR) {
+      pr = Math.max(MIN_PR, pr - 0.25);
       renderer.setPixelRatio(pr);
       composer.setPixelRatio(pr);
       layout();
@@ -329,12 +440,13 @@ export async function initForge(canvas, { mobile = false } = {}) {
     logo.rotation.set(rot.x + scroll * 0.5, rot.y + Math.sin(t * 0.35) * 0.1 + scroll * 1.8, 0);
     rays.children.forEach((b) => (b.rotation.z = b.userData.base + Math.sin(t * 0.3 + b.userData.ph) * 0.06));
     rays.rotation.z = Math.sin(t * 0.15) * 0.05;
+    ring.rotation.z = t * 0.05;
     settled = settled || (intro && !intro.isActive());
     if (settled) {
-      fire.emissiveIntensity += (1.0 + Math.sin(t * 3.1) * 0.1 - fire.emissiveIntensity) * 0.05;
+      fire.emissiveIntensity += (FIRE_ON + Math.sin(t * 3.1) * 0.1 - fire.emissiveIntensity) * 0.05;
     }
     rim.intensity = 14 + Math.sin(t * 5.3) * 2.5 + Math.sin(t * 2.1) * 2.5;
-    bloom.strength = 0.6 + scroll * 0.4;
+    bloom.strength = BLOOM + scroll * 0.4;
     composer.render();
   }
   // compile every shader up front without blocking the page, then render one hidden frame

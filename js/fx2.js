@@ -1,5 +1,6 @@
 // Eon Forge fx2: 3D card deck, kinetic "WE ARE COMING", circular reveals, section colour morph,
 // war spotlight, velocity skew, nav scramble, gallery cursor label.
+import { L, isTR } from "./i18n.js?v=2";
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const narrow = () => window.innerWidth <= 900;
@@ -7,13 +8,13 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const R = (f) => (narrow() ? f.replace(".webp", "_m.webp") : f);
 
 const GAMES = [
-  { id: "glowline", name: "Glowline", genre: "Neon Survivor", c: "#5eeaff", img: "r_akim.webp" },
-  { id: "river", name: "Blue's River", genre: "Arcade Swimmer", c: "#4fd8ff", img: "r_river.webp" },
-  { id: "blockbolt", name: "BlockBolt", genre: "Sliding Puzzle", c: "#a477ff", img: "r_blockbolt.webp" },
-  { id: "sunward", name: "Sunward", genre: "Tower Stack", c: "#5effc8", img: "r_sunward.webp" },
-  { id: "goomix", name: "GOOMIX", genre: "Color Merge", c: "#ff6ac8", img: "r_goomix.webp" },
-  { id: "tinyarcade", name: "Tiny Arcade", genre: "13 Mini Games", c: "#22d3ff", img: "r_tinyarcade.webp" },
-  { id: "bakkal", name: "Bakkal", genre: "Coming soon", c: "#ffba54", img: "r_bakkal.webp" },
+  { id: "glowline", name: "Glowline", genre: L("Neon Survivor", "Neon Hayatta Kalma"), c: "#5eeaff", img: "r_akim.webp" },
+  { id: "river", name: "Blue's River", genre: L("Arcade Swimmer", "Arcade Yüzme"), c: "#4fd8ff", img: "r_blueriver.webp" },
+  { id: "blockbolt", name: "BlockBolt", genre: L("Sliding Puzzle", "Kaydırmalı Bulmaca"), c: "#a477ff", img: "r_blockbolt.webp" },
+  { id: "sunward", name: "Sunward", genre: L("Tower Stack", "Kule Yığma"), c: "#5effc8", img: "r_sunward.webp" },
+  { id: "goomix", name: "GOOMIX", genre: L("Color Merge", "Renk Birleştirme"), c: "#ff6ac8", img: "r_goomix.webp" },
+  { id: "tinyarcade", name: "Tiny Arcade", genre: L("13 Mini Games", "13 Mini Oyun"), c: "#22d3ff", img: "r_tinyarcade.webp" },
+  { id: "bakkal", name: "Bakkal", genre: L("Coming soon", "Çok yakında"), c: "#ffba54", img: "r_bakkal.webp" },
 ];
 
 /* ---------------- DOM: the deck goes before the game chapters, the kinetic type after War ---------------- */
@@ -26,11 +27,11 @@ deck.innerHTML = `<div class="deck__pin">
       <img class="dcard__img" src="assets/img/${R(g.img)}" alt="" loading="lazy">
       <span class="dcard__shine"></span>
       <span class="dcard__frame"></span>
-      <span class="dcard__meta"><img src="assets/img/i_${g.id}.png" alt=""><b>${g.name}</b><i>${g.genre}</i></span>
+      <span class="dcard__meta"><img src="assets/img/ic_${g.id}.webp" alt=""><b lang="en">${g.name}</b><i>${g.genre}</i></span>
       <span class="dcard__num">0${i + 1}</span>
     </a>`).join("")}
   </div>
-  <p class="deck__hint"><span></span>Scroll to deal</p>
+  <p class="deck__hint"><span></span>${L("Scroll to deal", "Dağıtmak için kaydır")}</p>
 </div>`;
 const gameList = $("#gameList");
 gameList && gameList.parentNode.insertBefore(deck, gameList);
@@ -38,12 +39,12 @@ gameList && gameList.parentNode.insertBefore(deck, gameList);
 const coming = document.createElement("section");
 coming.className = "coming";
 coming.id = "coming";
-coming.setAttribute("aria-label", "We are coming");
+coming.setAttribute("aria-label", L("We are coming", "Geliyoruz"));
 const word = (w) => [...w].map((ch) => `<span class="cl">${ch}</span>`).join("");
 coming.innerHTML = `<div class="coming__pin">
   <div class="coming__glow"></div>
-  <h2 class="coming__text"><span class="cw">${word("WE")}</span> <span class="cw">${word("ARE")}</span><br><span class="cw">${word("COMING")}</span></h2>
-  <p class="coming__sub">New worlds are being forged right now.</p>
+  <h2 class="coming__text">${isTR ? `<span class="cw">${word("ÇOK")}</span><br><span class="cw">${word("YAKINDA")}</span>` : `<span class="cw">${word("WE")}</span> <span class="cw">${word("ARE")}</span><br><span class="cw">${word("COMING")}</span>`}</h2>
+  <p class="coming__sub">${L("New worlds are being forged right now.", "Yeni dünyalar şu anda ocakta şekilleniyor.")}</p>
 </div>`;
 const war = $("#war");
 war && war.parentNode.insertBefore(coming, war.nextSibling);

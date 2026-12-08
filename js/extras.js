@@ -1,4 +1,5 @@
 // Eon Forge extras: scroll progress, section dots, decode text, contact constellation, gallery lightbox, back-to-top ring.
+import { L } from "./i18n.js?v=2";
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const lenis = () => window.lenis;
@@ -16,7 +17,7 @@ const fill = bar.firstElementChild;
 /* ---------- back to top ring ---------- */
 const top = document.createElement("button");
 top.className = "totop";
-top.setAttribute("aria-label", "Back to top");
+top.setAttribute("aria-label", L("Back to top", "Başa dön"));
 top.innerHTML = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" class="totop__track"/><circle cx="24" cy="24" r="21" class="totop__ring" pathLength="1"/></svg><i>↑</i>';
 document.body.appendChild(top);
 top.addEventListener("click", () => (lenis() ? lenis().scrollTo(0, { duration: 1.8 }) : scrollTo({ top: 0, behavior: "smooth" })));
@@ -33,10 +34,10 @@ addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
 /* ---------- section dots ---------- */
-const SECTIONS = [["#top", "Home"], ["#games", "Games"], ["#gallery", "Gallery"], ["#trailers", "Trailer"], ["#war", "War Games"], ["#studio", "Studio"], ["#contact", "Contact"]];
+const SECTIONS = [["#top", L("Home", "Ana sayfa")], ["#games", L("Games", "Oyunlar")], ["#gallery", L("Gallery", "Galeri")], ["#trailers", L("Trailer", "Fragman")], ["#war", L("War Games", "Savaş Oyunları")], ["#studio", L("Studio", "Stüdyo")], ["#contact", L("Contact", "İletişim")]];
 const dots = document.createElement("nav");
 dots.className = "dots";
-dots.setAttribute("aria-label", "Sections");
+dots.setAttribute("aria-label", L("Sections", "Bölümler"));
 dots.innerHTML = SECTIONS.map(([id, label]) => `<a href="${id}" aria-label="${label}"><span>${label}</span><i></i></a>`).join("");
 document.body.appendChild(dots);
 $$("a", dots).forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); go(a.getAttribute("href") === "#top" ? "#hero" : a.getAttribute("href")); }));
@@ -145,10 +146,10 @@ $$(".eyebrow, .game__genre, .stat span, .war__soon, .shot figcaption").filter((e
   box.className = "lightbox";
   box.setAttribute("role", "dialog");
   box.setAttribute("aria-modal", "true");
-  box.innerHTML = `<button class="lightbox__close" aria-label="Close">×</button>
-    <button class="lightbox__nav lightbox__nav--prev" aria-label="Previous">‹</button>
+  box.innerHTML = `<button class="lightbox__close" aria-label="${L("Close", "Kapat")}">×</button>
+    <button class="lightbox__nav lightbox__nav--prev" aria-label="${L("Previous", "Önceki")}">‹</button>
     <figure class="lightbox__fig"><img alt=""><figcaption></figcaption></figure>
-    <button class="lightbox__nav lightbox__nav--next" aria-label="Next">›</button>
+    <button class="lightbox__nav lightbox__nav--next" aria-label="${L("Next", "Sonraki")}">›</button>
     <div class="lightbox__count"></div>`;
   document.body.appendChild(box);
   const img = $("img", box), cap = $("figcaption", box), count = $(".lightbox__count", box);
@@ -161,6 +162,7 @@ $$(".eyebrow, .game__genre, .stat span, .war__soon, .shot figcaption").filter((e
     img.src = full(im.getAttribute("src"));
     img.alt = im.alt;
     cap.textContent = $("figcaption", s).textContent;
+    cap.lang = $("figcaption", s).lang;
     count.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(shots.length).padStart(2, "0")}`;
   }
   function open(i) {
